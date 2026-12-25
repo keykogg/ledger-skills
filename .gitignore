@@ -2,11 +2,13 @@ __pycache__/
 *.py[cod]
 .venv/
 outputs/
+work/
 **/data/
 **/receipts/
 state.json
 base.xlsx
 .lock
+.ledger.guard
 .commit.json
 .next.xlsx
 自动收支账本.xlsx

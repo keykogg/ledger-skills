@@ -4,6 +4,7 @@ JSON使用UTF-8，图片路径相对于JSON文件或使用绝对路径。AI只�
 
 ```json
 {
+  "check_id": "使用最新resume返回值",
   "documents": [
     {
       "id": "payment-1",
@@ -45,7 +46,7 @@ JSON使用UTF-8，图片路径相对于JSON文件或使用绝对路径。AI只�
 | --- | --- |
 | `kind` | `payment` 付款，`invoice` 发票，`refund` 退款，`income` 收入，`other` 无法确定 |
 | `date` | `YYYY-MM-DD`，付款/退款用实际完成日期，发票用开具日期 |
-| `amount` | 实付或退款金额。发票用价税合计，与付款不符时待核对 |
+| `amount` | 实付或退款金额。发票用价税合计，部分或合并开票使用明确的分配关联 |
 | `status` | 明确付款、退款完成或发票已开具时填 `completed`，否则留空或写实际状态 |
 | `category` | 出差、耗材报销、软件会员之一，无法判断留空 |
 | `transaction_id` | 支付交易编号，保留字符串和前导零 |
@@ -59,7 +60,7 @@ JSON使用UTF-8，图片路径相对于JSON文件或使用绝对路径。AI只�
 | `confirmed_distinct` | 已确认独立消费时可为true，仅用于解除疑似重复，不跳过字段校验 |
 | `issues` | 存疑内容的字符串数组，存在任何项时暂存待核对 |
 
-补图时金额和收支方向必须与原支付一致。不同金额、部分开票、合并开票先待核对，不自动相加。
+订单和支付补图须与原支付金额、方向一致。发票可部分或合并开票，按 [跨 Agent 与发票关联](cross-agent.md) 显式分配，不能再作为新支付累加。
 
 `apply` 返回待核对的图片哈希、原因及候选记录。重提待核对记录时使用已存档图片路径或原附件路径，清除已解决的`issues`，补上明确的匹配字段，不重复识别已确认字段。
 
@@ -69,6 +70,7 @@ JSON使用UTF-8，图片路径相对于JSON文件或使用绝对路径。AI只�
 
 ```json
 {
+  "check_id": "使用最新resume返回值",
   "legacy_updates": [
     {"row": 3, "expense": "用户确认的金额"}
   ],
@@ -77,3 +79,9 @@ JSON使用UTF-8，图片路径相对于JSON文件或使用绝对路径。AI只�
 ```
 
 可更新 `income`、`expense`、`category`、`note`。`null` 清空金额，`"0.00"` 为确认的零金额，二者含义不同。历史行以Excel实际行号标识，不会随增量更新排序移动。
+
+## 跨 Agent 扩展
+
+顶层 `check_id` 必填，使用提交前最新 `resume` 返回值。`register`、其他提交或队列恢复后需重新获取。图片路径可指向存档的 `<root>/receipts/` 文件。每批建议 5–10 张。
+
+发票增加可选 `issuer_tax_id` 和 `allocations`，详见 [关联格式与批量补票](cross-agent.md)。`lookup`、`work` 和 `invoices` 返回分页对象，其中 `items` 为当前页，`next_offset` 非空时可继续。补票查真实稳定支付 ID，不用 Excel 行号。

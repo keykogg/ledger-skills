@@ -678,7 +678,7 @@ def export_bytes(root, state):
             sd.append(row)
         for col in 'ABCDEFGH':
             put(get_cell(row, col))
-        docs = [d for charge in record['charges'] for d in charge['documents']]
+        docs = evidence_documents(record)
         row_income = sum((Decimal(c['amount']) for c in record['charges'] if c['kind'] in ('income', 'refund')), Decimal(0))
         row_expense = sum((Decimal(c['amount']) for c in record['charges'] if c['kind'] not in ('income', 'refund')), Decimal(0))
         income += row_income
@@ -869,6 +869,15 @@ def main():
         print(json.dumps({'error': str(error)}, ensure_ascii=False), file=sys.stderr)
         return 1
     return 0
+
+
+# The runtime is loaded by path so importlib-based callers need no sys.path changes.
+import importlib.util as _import_util
+_runtime_path = Path(__file__).with_name('cross_agent.py')
+_runtime_spec = _import_util.spec_from_file_location('ledger_cross_agent_' + __name__, _runtime_path)
+_runtime_module = _import_util.module_from_spec(_runtime_spec)
+_runtime_spec.loader.exec_module(_runtime_module)
+_runtime_module.install(globals(), 'cims')
 
 
 if __name__ == '__main__':
