@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+.venv/
+outputs/
+**/data/
+**/receipts/
+state.json
+base.xlsx
+.lock
+.commit.json
+.next.xlsx
+自动收支账本.xlsx
