@@ -21,3 +21,7 @@
 跨平台入口覆盖 Codex、OpenCode、Cursor、Trae、WorkBuddy 的文件读取与 Python 工作流，尚未逐个平台实机验证。WorkBuddy 使用显式读取入口，不依赖专有规则目录。只支持图片，PDF 先转换为图片。
 
 仓库只包含技能、空白模板及干净压缩包。真实账目、人员记录、支付截图、发票和运行状态均不上传。
+
+## 版本发布
+
+当前正式版本为 [v1.0.0](https://github.com/keykogg/ledger-skills/releases/tag/v1.0.0)。功能变化、升级步骤、测试和限制见 [CHANGELOG.md](CHANGELOG.md)，离线包内含 VERSION 与版本说明。
